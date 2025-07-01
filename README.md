@@ -26,8 +26,8 @@ Cache Aside Strategy write execution flow:
 
 ```mermaid
 flowchart TB
-    A[POST /people\n]
-    B[Persist person\nwith ID 1]
+    A[POST /people]
+    B[Persist person <br> with ID 1]
     C[Location /people/1]
 
     A --> B --> C
@@ -37,10 +37,10 @@ Cache Aside Strategy read execution flow:
 
 ```mermaid
 flowchart TB
-    A[GET /people/1] --> B{is person\nwith ID 1\ncached?}
-    B --> |Yes| C[Return the\nPerson]
-    B --> |No| D{is person\nwith ID 1\npersisted? }
-    D --> |Yes| E[Cache person\nwith ID 1] --> F[Return the\nPerson]
+    A[GET /people/1] --> B{is person <br> with ID 1 <br> cached?}
+    B --> |Yes| C[Return the <br> Person]
+    B --> |No| D{is person <br> with ID 1<br>persisted? }
+    D --> |Yes| E[Cache person <br> with ID 1] --> F[Return the <br> Person]
     D --> |No| G[Return Error]
 ```
 
