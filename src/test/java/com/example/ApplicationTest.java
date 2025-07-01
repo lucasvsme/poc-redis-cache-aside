@@ -52,10 +52,7 @@ class ApplicationTest {
     @Test
     @Order(1)
     void creatingPerson() {
-        personRequest = PersonRequest.builder()
-                .name("John Smith")
-                .age(45)
-                .build();
+        personRequest = new PersonRequest("John Smith", 45);
 
         final var exchangeResult = webTestClient.post()
                 .uri("/people")
@@ -83,9 +80,9 @@ class ApplicationTest {
         final var personResponse = exchangeResult.getResponseBody();
 
         assertNotNull(personResponse);
-        assertEquals(personId, personResponse.getId());
-        assertEquals(personRequest.getName(), personResponse.getName());
-        assertEquals(personRequest.getAge(), personResponse.getAge());
+        assertEquals(personId, personResponse.id());
+        assertEquals(personRequest.name(), personResponse.name());
+        assertEquals(personRequest.age(), personResponse.age());
     }
 
     @Test
@@ -133,10 +130,7 @@ class ApplicationTest {
     }
 
     private void testCreatePersonWithInvalidName(String name) {
-        final var personRequest = PersonRequest.builder()
-                .name(name)
-                .age(45)
-                .build();
+        final var personRequest = new PersonRequest(name, 45);
 
         webTestClient.post()
                 .uri("/people")
@@ -147,10 +141,7 @@ class ApplicationTest {
     }
 
     private void testCreatePersonWithInvalidAge(Integer age) {
-        final var personRequest = PersonRequest.builder()
-                .name("John Smith")
-                .age(age)
-                .build();
+        final var personRequest = new PersonRequest("John Smith", age);
 
         webTestClient.post()
                 .uri("/people")
@@ -176,13 +167,13 @@ class ApplicationTest {
 
         @Bean
         @ServiceConnection(type = JdbcConnectionDetails.class)
-        PostgreSQLContainer<?> POSTGRES_CONTAINER() {
+        PostgreSQLContainer<?> postgreSQLContainer() {
             return new PostgreSQLContainer<>(DockerImageName.parse("postgres"));
         }
 
         @Bean
         @ServiceConnection(name = "redis", type = RedisConnectionDetails.class)
-        GenericContainer<?> REDIS_CONTAINER() {
+        GenericContainer<?> redisContainer() {
             return new GenericContainer<>(DockerImageName.parse("redis"))
                     .withExposedPorts(6379);
         }
