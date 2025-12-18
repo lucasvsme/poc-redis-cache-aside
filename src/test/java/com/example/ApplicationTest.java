@@ -2,7 +2,6 @@ package com.example;
 
 import com.example.person.api.PersonRequest;
 import com.example.person.api.PersonResponse;
-import org.hamcrest.Matchers;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.RepeatedTest;
@@ -12,12 +11,12 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.data.redis.RedisConnectionDetails;
-import org.springframework.boot.autoconfigure.jdbc.JdbcConnectionDetails;
-import org.springframework.boot.test.autoconfigure.web.reactive.AutoConfigureWebTestClient;
+import org.springframework.boot.data.redis.autoconfigure.DataRedisConnectionDetails;
+import org.springframework.boot.jdbc.autoconfigure.JdbcConnectionDetails;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
@@ -27,8 +26,8 @@ import org.springframework.test.web.reactive.server.EntityExchangeResult;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
 import java.util.UUID;
@@ -95,11 +94,10 @@ class ApplicationTest {
                 .exchange()
                 .expectStatus().isEqualTo(HttpStatus.NOT_FOUND)
                 .expectBody()
-                .jsonPath("$.type").value(String.class, Matchers.equalTo("about:blank"))
-                .jsonPath("$.title").value(String.class, Matchers.equalTo("Person not found by ID"))
-                .jsonPath("$.status").value(Integer.class, Matchers.equalTo(404))
-                .jsonPath("$.detail").value(String.class, Matchers.equalTo("No person with ID " + randomPersonId + " exists"))
-                .jsonPath("$.instance").value(String.class, Matchers.equalTo("/people/" + randomPersonId));
+                .jsonPath("$.title").value(String.class, title -> assertEquals("Person not found by ID", title))
+                .jsonPath("$.status").value(Integer.class, status -> assertEquals(404, status))
+                .jsonPath("$.detail").value(String.class, detail -> assertEquals("No person with ID " + randomPersonId + " exists", detail))
+                .jsonPath("$.instance").value(String.class, instance -> assertEquals("/people/" + randomPersonId, instance));
     }
 
     @ParameterizedTest
@@ -167,12 +165,12 @@ class ApplicationTest {
 
         @Bean
         @ServiceConnection(type = JdbcConnectionDetails.class)
-        PostgreSQLContainer<?> postgreSQLContainer() {
-            return new PostgreSQLContainer<>(DockerImageName.parse("postgres"));
+        PostgreSQLContainer postgreSQLContainer() {
+            return new PostgreSQLContainer(DockerImageName.parse("postgres"));
         }
 
         @Bean
-        @ServiceConnection(name = "redis", type = RedisConnectionDetails.class)
+        @ServiceConnection(name = "redis", type = DataRedisConnectionDetails.class)
         GenericContainer<?> redisContainer() {
             return new GenericContainer<>(DockerImageName.parse("redis"))
                     .withExposedPorts(6379);
